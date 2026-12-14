@@ -56,6 +56,31 @@ const sortButton = document.querySelector('#sort'); // le bouton de tri (# ou A)
  * @returns {HTMLLIElement}
  */
 function createCard(pokemon) {
+  const number = document.createElement('span');
+  number.className = 'card-number';
+  number.textContent = `#${pokemon.number}`;
+
+  const image = document.createElement('img');
+  image.className = 'card-image';
+  image.src = pokemon.image;
+  image.alt = '';
+  image.width = 72;
+  image.height = 72;
+
+  const name = document.createElement('span');
+  name.className = 'card-name';
+  name.textContent = pokemon.name;
+
+  const card = document.createElement('button');
+  card.type = 'button';
+  card.className = 'card';
+  card.dataset.id = pokemon.id;
+  card.append(number, image, name);
+
+  const item = document.createElement('li');
+  item.append(card);
+  return item;
+
   // TODO ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 2, section « createCard ».
 }
 
@@ -75,6 +100,14 @@ function createCard(pokemon) {
  * @param {Pokemon[]} pokemons
  */
 function renderList(pokemons) {
+  listElement.replaceChildren(); // vide la liste
+  for (const pokemon of pokemons){
+    listElement.append(createCard(pokemon));//ajoute la carte à la listelement
+  }
+  if (pokemons.length === 0){
+    listStatus.textContent = "Aucun Pokémon ne correspond à votre recherche.";//condition sur la liste vide
+  } else {listStatus.textContent = '';}
+
   // TODO ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 2, section « renderList ».
 }
 
@@ -105,9 +138,31 @@ function normalize(text) {
  * @returns {Pokemon[]}
  */
 function getVisiblePokemons() {
-  // TODO ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 2, section « getVisiblePokemons ».
-  return allPokemons;
+  const query = normalize(criteria.query.trim());
+  let visible;
+  if(query === ''){
+    visible = allPokemons;
+  } else {
+    visible = allPokemons.filter((pokemon) => {
+      const nameMatches = normalize(pokemon.name).includes(query);
+      const numberMatches = pokemon.number.includes(query.replace(/^#/, '').padStart(3, '0'));
+      return nameMatches || numberMatches;   
+  })
+  }
+  const sorted = visible.slice(); //copie de allPokemons
+
+  if (criteria.sort === 'name') {
+    sorted.sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+  } else {
+    sorted.sort((a, b) => a.id - b.id);
+  }
+  return sorted;
 }
+
+
+  // TODO ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 2, section « getVisiblePokemons ».
+  
+
 
 /** Fourni : affiche la liste selon les critères actuels. */
 function refreshList() {
@@ -134,9 +189,40 @@ function refreshList() {
  *   - elles ont besoin de showDetail et de currentPokemon.
  */
 function setupList() {
+  searchInput.addEventListener('input',()=> {
+  criteria.query= searchInput.value;// à chaque lettre tapée, la liste est rafraichie
+  refreshList();
+})
+sortButton.addEventListener('click', () => {
+  if(criteria.sort === 'number'){
+    criteria.sort = 'name';
+    sortButton.textContent = 'A';
+    sortButton.setAttribute('aria-label', 'Trier par numéro');
+  } else {
+    criteria.sort = 'number';
+    sortButton.textContent = '#';
+    sortButton.setAttribute('aria-label', 'Trier par nom');
+  }
+  });
+  refreshList();
+  listElement.addEventListener('click', (event) => {
+    const card = event.target.closest('.card'); // la carte cliquée, ou null entre deux cartes
+    if (card) {
+      showDetail(Number(card.dataset.id)); // data-id est une chaîne : "7" devient 7
+    }
+  });
+  document.querySelector('#detail-prev').addEventListener('click', () => {
+    showDetail(currentPokemon.id - 1);
+  });
+  document.querySelector('#detail-next').addEventListener('click', () => {
+    showDetail(currentPokemon.id + 1);
+  });
+}
+
+
   // TODO ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 2, section « setupList ».
   // TODO ★★★ Les flèches de la fiche : voir la spécification au-dessus de cette fonction. Indices : page de l'étape 2, section « Les flèches ».
-}
+
 
 /**
  * Fourni : la pastille d'un type, pour la fiche.
