@@ -39,6 +39,15 @@ const STAT_LABELS = {
  * @returns {string}
  */
 function formatNumber(id) {
+  if ( id < 10 ){
+    return "00${id}"
+  }
+  if (rawPokemon.id < 100 ){
+    return "0${id}"
+  } else{ 
+   return "${id}"
+  }
+
   // TODO ★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « formatNumber ».
 }
 
@@ -61,6 +70,14 @@ function formatNumber(id) {
  * @returns {string}
  */
 function getFrenchName(names) {
+  return names.filter((names.languages)=> {
+    return names.languages === 'fr'
+  }).name
+  
+  
+  
+  
+  
   // TODO ★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getFrenchName ».
 }
 
@@ -86,6 +103,8 @@ function getFrenchName(names) {
  * @returns {string}
  */
 function getImage(sprites) {
+  const image = sprites.other["official-artwork"].front_default
+  return image
   // TODO ★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getImage ».
 }
 
@@ -106,6 +125,7 @@ function getImage(sprites) {
  * @returns {string}
  */
 function formatHeight(decimeters) {
+  return String(decimeters*0.1)
   // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « formatHeight et formatWeight ».
 }
 
@@ -124,6 +144,7 @@ function formatHeight(decimeters) {
  * @returns {string}
  */
 function formatWeight(hectograms) {
+  return String(hectograms*0.1)
   // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « formatHeight et formatWeight ».
 }
 
@@ -152,6 +173,7 @@ function formatWeight(hectograms) {
  * @returns {string}
  */
 function getDescription(descriptions) {
+
   // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getDescription ».
 }
 
@@ -276,8 +298,8 @@ function toPokemon(rawPokemon, typesList, abilitiesList) {
   // Pourquoi et indices : page de l'étape 1, section « toPokemon ».
   return {
     id: rawPokemon.id,
-    number: '', // TODO formatNumber
-    name: '', // TODO getFrenchName
+    number: formatNumber(rawPokemon.id), // TODO formatNumber
+    name: getFrenchName(rawPokemon.names), // TODO getFrenchName
     types: [], // TODO getTypes
     height: '', // TODO formatHeight
     weight: '', // TODO formatWeight
