@@ -28,8 +28,7 @@ let team = [];
  * @returns {boolean}
  */
 function isInTeam(id) {
-  // TODO ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 3, section « isInTeam ».
-  return false;
+  return team.includes(id);
 }
 
 /**
@@ -46,6 +45,8 @@ function isInTeam(id) {
  * @param {number} id
  */
 function removeFromTeam(id) {
+  team = team.filter((memberId) =>
+    memberId !== id);
   // TODO ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 3, section « removeFromTeam ».
 }
 
@@ -66,6 +67,15 @@ function removeFromTeam(id) {
  * @returns {{ok: boolean, message: string}}
  */
 function addToTeam(id) {
+  const nom = allPokemons.find((pokemon) => pokemon.id === id);
+  if (isInTeam(id)){
+    return {ok: false, message: `${nom.name} est déjà dans votre équipe !`};}
+  if (team.length === TEAM_MAX){
+    return {ok: false, message: "Équipe complète (6/6) : retirez un Pokémon depuis Mon équipe."}
+  };
+  team.push(id);
+  return { ok: true, message: `${nom.name} rejoint votre équipe !` }
+
   // TODO ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 3, section « addToTeam ».
 }
 
@@ -97,7 +107,24 @@ function showDetailMessage(text) {
  * @param {Pokemon} pokemon
  */
 function updateTeamButton(pokemon) {
-  // TODO ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 3, section « updateTeamButton ».
+  const button = document.querySelector('#team-toggle');
+
+  // 1. Remettre le bouton dans son état de départ
+  button.classList.remove('button-outline');
+  button.disabled = false;
+  showDetailMessage('');
+
+  // 2. Choisir l'un des trois états
+  if (isInTeam(pokemon.id)) {
+    button.textContent = "Dans l'équipe · Retirer";
+    button.classList.add('button-outline');
+  } else if (team.length >= TEAM_MAX) {
+    button.textContent = "Ajouter à l'équipe";
+    button.disabled = true;
+    showDetailMessage('Équipe complète (6/6) : retirez un Pokémon depuis Mon équipe.');
+  } else {
+    button.textContent = "Ajouter à l'équipe";
+  }
 }
 
 /**
