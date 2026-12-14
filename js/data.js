@@ -39,7 +39,7 @@ const STAT_LABELS = {
  * @returns {string}
  */
 function formatNumber(id) {
-  return id.toString.padStart(3, '0')
+  return String(id).padStart(3, '0')
 
   // TODO ★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « formatNumber ».
 }
@@ -63,9 +63,8 @@ function formatNumber(id) {
  * @returns {string}
  */
 function getFrenchName(names) {
-  return names.filter((names.languages)=>{
-    return names.languages === 'fr'
-  }).name
+  FrenchName = names.find((names)=> names.language === 'fr' );
+  return FrenchName.name
 
   
   
@@ -94,8 +93,7 @@ function getFrenchName(names) {
  * @returns {string}
  */
 function getImage(sprites) {
-  const image = sprites.other["official-artwork"].front_default;
-  return image
+  return sprites.other["official-artwork"].front_default;
   // TODO ★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getImage ».
 }
 
@@ -116,7 +114,7 @@ function getImage(sprites) {
  * @returns {string}
  */
 function formatHeight(decimeters) {
-  return String(decimeters*0.1)
+  return String(round(decimeters*0.1, 2))
   // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « formatHeight et formatWeight ».
 }
 
@@ -135,7 +133,7 @@ function formatHeight(decimeters) {
  * @returns {string}
  */
 function formatWeight(hectograms) {
-  return String(hectograms*0.1)
+  return String(round(hectograms*0.1, 2))
   // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « formatHeight et formatWeight ».
 }
 
@@ -164,6 +162,12 @@ function formatWeight(hectograms) {
  * @returns {string}
  */
 function getDescription(descriptions) {
+  const descriptionInFrench = descriptionsfilter((description)=> description.language === 'fr');
+  if (descriptionInFrench < 1){
+
+  }
+
+
 
   // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getDescription ».
 }
@@ -192,6 +196,18 @@ function getDescription(descriptions) {
  * @returns {{key: string, label: string}[]}
  */
 function getTypes(rawTypes, typesList) {
+  return rawTypes.map((rawType)=> {
+    const type = typesList.find((item) => item.name === rawType.type);
+
+    if (!type) {
+      return ''
+    }
+    return {
+      key : type.key
+      label : type.names.fr 
+    }
+  })
+
   // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getTypes et getAbilities ».
 }
 
