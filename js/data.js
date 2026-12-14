@@ -39,14 +39,7 @@ const STAT_LABELS = {
  * @returns {string}
  */
 function formatNumber(id) {
-  if ( id < 10 ){
-    return "00${id}"
-  }
-  if (rawPokemon.id < 100 ){
-    return "0${id}"
-  } else{ 
-   return "${id}"
-  }
+  return id.toString.padStart(3, '0')
 
   // TODO ★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « formatNumber ».
 }
@@ -70,12 +63,10 @@ function formatNumber(id) {
  * @returns {string}
  */
 function getFrenchName(names) {
-  return names.filter((names.languages)=> {
+  return names.filter((names.languages)=>{
     return names.languages === 'fr'
   }).name
-  
-  
-  
+
   
   
   // TODO ★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getFrenchName ».
@@ -103,7 +94,7 @@ function getFrenchName(names) {
  * @returns {string}
  */
 function getImage(sprites) {
-  const image = sprites.other["official-artwork"].front_default
+  const image = sprites.other["official-artwork"].front_default;
   return image
   // TODO ★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getImage ».
 }
