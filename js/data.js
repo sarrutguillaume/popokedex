@@ -164,11 +164,11 @@ function formatWeight(hectograms) {
  * @returns {string}
  */
 function getDescription(descriptions) {
-  const descriptionInFrench = descriptionsfilter((description)=> description.language === 'fr');
+  const descriptionInFrench = descriptions.filter((description)=> description.language === 'fr');
   if (descriptionInFrench.length === 0){
-    return '';
+    return "";
   }
-  const latest = frenchDescriptions.at(-1);
+  const latest = descriptionInFrench.at(-1);
   return latest.flavor_text.replace(/\s+/g,' ').trim();
   // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getDescription ».
 }
@@ -204,8 +204,8 @@ function getTypes(rawTypes, typesList) {
       return ''
     }
     return {
-      key : type.key;
-      label : type.names.fr ;
+      key : rawType.type,
+      label : type.names.fr,
     };
   });
 
@@ -317,10 +317,10 @@ function toPokemon(rawPokemon, typesList, abilitiesList) {
     id: rawPokemon.id,
     number: formatNumber(rawPokemon.id), // TODO formatNumber
     name: getFrenchName(rawPokemon.names), // TODO getFrenchName
-    types: getTypes(rowPakemon.types,typesList), // TODO getTypes
+    types: getTypes(rawPokemon.types,typesList), // TODO getTypes
     height: formatHeight(rawPokemon.height), // TODO formatHeight
     weight: formatWeight(rawPokemon.weight), // TODO formatWeight
-    abilities: formatAbilities(rawPokemon.abilities, abilitiesList), // TODO getAbilities
+    abilities: getAbilities(rawPokemon.abilities, abilitiesList), // TODO getAbilities
     description: getDescription(rawPokemon.flavor_text_entries), // TODO getDescription
     image: getImage(rawPokemon.sprites), // TODO getImage
     stats: getStats(rawPokemon.stats), // TODO getStats
@@ -350,6 +350,12 @@ function toPokemon(rawPokemon, typesList, abilitiesList) {
  * @returns {Promise<any>}
  */
 async function fetchJson(fileName) {
+  const response = await fetch(DATA_URL + fileName);
+  if (!response.ok){
+    throw new Error(`Ìmpossible de charger ${fileName} (statut ${response.status}`);
+  }
+  return await response.json();
+
   // TODO ★★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « fetchJson ».
 }
 
@@ -372,9 +378,13 @@ async function fetchJson(fileName) {
  * @returns {Promise<Pokemon[]>}
  */
 async function loadPokedex() {
-  // TODO ★★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « loadPokedex ».
-  return [];
+  const rawPokemons = await fetchJson('pokemons.json');
+  const typesList = await fetchJson('types.json');
+  const abilitiesList = await fetchJson('abilities.json');
+  return rawPokemons.map((rawPokemon) => toPokemon(rawPokemon, typesList, abilitiesList));
 }
+  // TODO ★★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « loadPokedex ».
+  
 
 /**
  * Un Pokémon propre, celui que l'écran affiche. Par exemple le n° 7 :
