@@ -167,8 +167,6 @@ function getDescription(descriptions) {
   const descriptionInFrench = descriptionsfilter((description)=> description.language === 'fr');
   if (descriptionInFrench.length === 0){
     return '';
-
-
   }
   const latest = frenchDescriptions.at(-1);
   return latest.flavor_text.replace(/\s+/g,' ').trim();
@@ -208,8 +206,8 @@ function getTypes(rawTypes, typesList) {
     return {
       key : type.key;
       label : type.names.fr ;
-    }
-  })
+    };
+  });
 
   // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getTypes et getAbilities ».
 }
@@ -239,6 +237,10 @@ function getTypes(rawTypes, typesList) {
  * @returns {string[]}
  */
 function getAbilities(rawAbilities, abilitiesList) {
+  return rawAbilities.map((rawAbility) => {
+    const ability = abilitiesList.find((item) => item.name === rawAbility.ability);
+    return ability.names.fr;
+  });
   // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getTypes et getAbilities ».
 }
 
@@ -269,6 +271,11 @@ function getAbilities(rawAbilities, abilitiesList) {
  * @returns {{key: string, label: string, value: number}[]}
  */
 function getStats(rawStats) {
+  return rawStats.map((rawStat) => ({
+    key: rawStat.stat,
+    label: STAT_LABELS[rawStat.stat],
+    value: rawStat.base_stat,
+  }));
   // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getStats ».
 }
 
@@ -310,13 +317,13 @@ function toPokemon(rawPokemon, typesList, abilitiesList) {
     id: rawPokemon.id,
     number: formatNumber(rawPokemon.id), // TODO formatNumber
     name: getFrenchName(rawPokemon.names), // TODO getFrenchName
-    types: [], // TODO getTypes
-    height: '', // TODO formatHeight
-    weight: '', // TODO formatWeight
-    abilities: [], // TODO getAbilities
-    description: '', // TODO getDescription
-    image: '', // TODO getImage
-    stats: [], // TODO getStats
+    types: getTypes(rowPakemon.types,typesList), // TODO getTypes
+    height: formatHeight(rawPokemon.height), // TODO formatHeight
+    weight: formatWeight(rawPokemon.weight), // TODO formatWeight
+    abilities: formatAbilities(rawPokemon.abilities, abilitiesList), // TODO getAbilities
+    description: getDescription(rawPokemon.flavor_text_entries), // TODO getDescription
+    image: getImage(rawPokemon.sprites), // TODO getImage
+    stats: getStats(rawPokemon.stats), // TODO getStats
   };
 }
 
