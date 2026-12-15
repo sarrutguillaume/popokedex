@@ -144,8 +144,8 @@ function findTypesById(PDO $db): array
 function findPokemon(PDO $db, int $id): ?array
 {
     $req_prep = $db->prepare('SELECT * FROM pokemon WHERE id = :id');
-    $req_prep->execute(['id'->$id]);
-    $row = $stmt->fetch();
+    $req_prep->execute(['id'=>$id]);
+    $row = $req_prep->fetch();
     if ($row === false){
         return null;
     }
