@@ -5,6 +5,10 @@
 services:
   db:
     image: mariadb:11.4
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 20
     environment:
       MARIADB_ROOT_PASSWORD: pokedex
     ports:
@@ -18,15 +22,21 @@ services:
       - "8081:80"
     environment:
       PMA_HOST: db   
-  # TODO ★ step 9 « L'application en compose » : a service app, built from the Dockerfile,
-  #   on the port 8080, with the settings of the database (DB_HOST, DB_PASSWORD).
-
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+    environment:
+      DB_HOST: db
+      DB_PASSWORD: pokedex
 volumes:
   db-data: 
-  # TODO ★★ step 8 « La base en compose » : a service db, from the image mariadb:11.4,
-  #   with the root password in MARIADB_ROOT_PASSWORD, the port 3307 of your computer
-  #   linked to the port 3306 of the container, a volume for /var/lib/mysql,
-  #   and the folder ./database mounted in /docker-entrypoint-initdb.d.
 
 
-# TODO ★★ step 8 « La base en compose » : declare the volume here.
+
+
+
+
